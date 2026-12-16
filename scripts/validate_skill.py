@@ -150,6 +150,7 @@ def validate_no_secrets() -> list[str]:
 def substitute_placeholders(args: list[str]) -> list[str]:
     mapping = {
         "<URL>": "https://example.com/watch?v=demo123",
+        "<URL1> <URL2>": "https://example.com/watch?v=demo1 https://example.com/file.mp4",
         "<TASK_ID>": "vid-42",
         "<QUERY>": "Shutter priority",
         "<TEXT>": "Shutter priority",

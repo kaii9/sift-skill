@@ -75,6 +75,13 @@ mixed list of links:
 sift-cli inspect --json -- '<URL>'
 ```
 
+When inspecting multiple links at once, pass them inside a single quoted string (space-separated)
+or run `inspect` per URL—never run `download` during inspection:
+
+```bash
+sift-cli inspect --json -- '<URL1> <URL2>'
+```
+
 - Report `data.sourceType`, `data.acceptedInV1`, and `data.links`.
 - Explicitly note that v1 `inspect` performs **classification only** (`detectLinks`) and does
   not fetch the target webpage or probe available video resolutions.
@@ -92,11 +99,13 @@ Only proceed when the user explicitly requests a download for a single video web
      `0 <= start < end`. If the user gives an inverted or invalid range (for example,
      "from 10s to 6s"), immediately explain the error and ask them to correct it. **Never**
      silently swap start/end or fall back to downloading the full video.
-   - **Quality cap (`--quality`)**: Preserve the user's cap (e.g., `--quality 1080p`). Note
-     that v1 `--quality` selects the highest **known** resolution `<=` the cap. Never silently
-     download a higher resolution than requested. If the user requires an exact resolution or
-     CLI returns `QUALITY_UNAVAILABLE`, report the available resolutions from `error.details`
-     and ask how to proceed before omitting `--quality`.
+   - **Quality cap (`--quality`)**: Preserve the user's cap (e.g., `--quality 1080p`). Omit
+     `--quality` when the user did not specify a resolution cap so sources without resolution
+     metadata use the engine's preferred video option instead of failing with
+     `QUALITY_UNAVAILABLE`. Note that v1 `--quality` selects the highest **known** resolution
+     `<=` the cap. Never silently download a higher resolution than requested. If the user
+     requires an exact resolution or CLI returns `QUALITY_UNAVAILABLE`, report the available
+     resolutions from `error.details` and ask how to proceed before omitting `--quality`.
    - **Subtitles (`--subtitle`)**: Include `--subtitle` when the user asks to keep/download
      subtitles.
    - **Output directory (`--output`)**: Pass `--output '<DIR>'` when the user specifies a
