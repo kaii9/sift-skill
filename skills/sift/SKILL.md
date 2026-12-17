@@ -83,8 +83,17 @@ sift-cli inspect --json -- '<URL1> <URL2>'
 ```
 
 - Report `data.sourceType`, `data.acceptedInV1`, and `data.links`.
-- Explicitly note that v1 `inspect` performs **classification only** (`detectLinks`) and does
-  not fetch the target webpage or probe available video resolutions.
+- If the user explicitly asks what resolutions, duration, or subtitles a **single** video webpage
+  offers (without downloading) AND `doctor` reported `capabilities.readOnlyParse == true`, run
+  read-only probe mode:
+
+```bash
+sift-cli inspect --probe --json -- '<URL>'
+```
+
+- Without `--probe` (or if `PROBE_UNSUPPORTED` is returned by an older engine), explicitly note
+  that classification-only `inspect` (`detectLinks`) does not fetch the target webpage or probe
+  available resolutions.
 - If `acceptedInV1` is `false` (`direct_file`, `cloud_drive`, `telegram`, `magnet`, `mixed`),
   explain that v1 CLI handles single video webpages only and direct the user to the Sift
   desktop app for cloud drives, direct files, Telegram, magnets, or batches. Never redirect
@@ -110,6 +119,10 @@ Only proceed when the user explicitly requests a download for a single video web
      subtitles.
    - **Output directory (`--output`)**: Pass `--output '<DIR>'` when the user specifies a
      target folder (such as a project directory).
+   - **Idempotency key (`--request-id`)**: When `doctor` reports `capabilities.clientRequestId == true`,
+     you may pass a deterministic `--request-id '<REQ_ID>'` so engine-side deduplication prevents
+     duplicates even across disconnects. Still never auto-retry blindly on `SUBMISSION_UNKNOWN`;
+     always check `sift-cli tasks --json` first.
    - If the request scope is ambiguous (e.g., multiple URLs or unclear whether to clip vs.
      full download), ask a brief clarifying question before calling `download`.
 
@@ -165,8 +178,10 @@ sift-cli tasks --json
   - Task ID (`data.taskId`) and final status (`data.status`)
   - Actual quality / section (`data.quality`, `data.section`)
   - Primary file path, existence, and size (`data.file.path`, `data.file.exists`, `data.file.size`)
-  - Subtitle delivery (`data.subtitlesDelivered`, subtitle attachment paths from `data.attachments`,
-    or explicit `SUBTITLE_MISSING` warning while confirming the video file was preserved)
+  - Subtitle delivery (`data.subtitlesDelivered`, `data.subtitleStatus` such as `saved`,
+    `rate_limited`, `needs_login`, `align_failed`, `empty_in_clip`, or `none`, subtitle attachment
+    paths from `data.attachments`, and any `SUBTITLE_MISSING` warning while confirming the video
+    file was preserved)
   - Any errors (`data.error`, `data.needsLogin`) truthfully without modifying/deleting user files.
 
 ### D. Search Local Library & Subtitle Timecodes

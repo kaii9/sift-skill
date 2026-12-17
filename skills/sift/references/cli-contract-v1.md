@@ -8,7 +8,7 @@ Minimum `sift-engine` version: `2.7.0` (local HTTP RPC/SSE + section subtitle al
 | Command | Purpose | Side Effects |
 | --- | --- | --- |
 | `sift-cli doctor --json` | Verify local `127.0.0.1` connection, auth, and versions | None (read-only) |
-| `sift-cli inspect --json -- '<URL>'` | Classify URL via `detectLinks` (`video_page`, `direct_file`, `cloud_drive`, `telegram`, `magnet`, `mixed`, `none`) | None (no webpage fetch, no queue write) |
+| `sift-cli inspect --json [--probe] -- '<URL>'` | Classify URL via `detectLinks`; with `--probe` (requires engine `readOnlyParse`), return read-only title, duration, subtitles, and quality options | None (no history write, no queue write) |
 | `sift-cli download --json [flags] -- '<URL>'` | Parse single video webpage via SSE and submit 1 download task | Queues at most 1 media task; disables cloud upload and danmaku |
 | `sift-cli tasks --json ['<TASK_ID>']` | List media queue or inspect one task with disk existence & attachments | None (read-only) |
 | `sift-cli search --json [flags] -- '<TEXT>'` | Search local library titles and subtitle cues (`startMs`/`endMs`/`timecode`) | None (read-only) |
@@ -21,6 +21,7 @@ Minimum `sift-engine` version: `2.7.0` (local HTTP RPC/SSE + section subtitle al
 - `--start <sec>` and `--end <sec>`: Paired finite numbers (`0 <= start < end`), bounded by known video duration. Precise cutting is enabled by default.
 - `--precise=false`: Optional fast keyframe cut when explicitly requested.
 - `--overwrite`: Allow overwriting an existing file.
+- `--request-id <id>`: Optional idempotency key (1–128 chars) deduplicated by Sift Engine when `capabilities.clientRequestId == true`.
 - `--parse-timeout <dur>`: Override SSE parse wait timeout (default `90s`).
 
 ## Exit Codes
@@ -39,6 +40,7 @@ Minimum `sift-engine` version: `2.7.0` (local HTTP RPC/SSE + section subtitle al
 - `INVALID_RANGE` (exit 2) / `RANGE_OUT_OF_BOUNDS` (exit 4): Invalid or out-of-bounds clip range.
 - `QUALITY_UNAVAILABLE` (exit 4): Requested `--quality` cap cannot be matched by known video resolutions.
 - `UNSUPPORTED_SOURCE` (exit 4): Direct file, cloud drive, magnet, Telegram, playlist/collection, gallery, or multiple URLs.
+- `PROBE_UNSUPPORTED` (exit 4): `--probe` requested against an engine build lacking `readOnlyParse: true`.
 - `DIRECT_FILE_FALLBACK` (exit 4): Engine fell back to direct file during parse; check Sift desktop queue before retrying.
 - `PARSE_FAILED` (exit 4): Inspect `error.details.needsLogin` to advise logging in via Sift desktop app.
 - `SUBMISSION_UNKNOWN` (exit 5, `retryable: false`): Transport/decode failure after sending `download`; check `sift-cli tasks --json` before any further action.

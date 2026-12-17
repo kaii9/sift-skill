@@ -5,8 +5,8 @@ READY
 - **Date**: 2026-12-16
 - **Repository**: `kaii9/sift-skill` (private; visibility MUST remain private until `kaii9` explicitly approves public release)
 - **Skill Name**: `sift` (`skills/sift/SKILL.md`, `skills/sift/agents/openai.yaml`, `skills/sift/references/cli-contract-v1.md`)
-- **Minimum CLI Version**: `sift-cli >= 0.1.0` (verified with `0.1.0`, protocol `schemaVersion: 1`)
-- **Verified Sift Engine Build**: Local `2.7.0` development build (`link-downloader/dist/Sift.app/Contents/Resources/sift-engine`, built `2026-12-16 02:43`)
+- **Minimum CLI Version**: `sift-cli >= 0.1.0` (latest verified `0.2.0`, protocol `schemaVersion: 1`)
+- **Verified Sift Engine Build**: Local `2.7.0` development build (`link-downloader/pan/bin/sift-engine`, with P1 capabilities `capabilities`, `clientRequestId`, `readOnlyParse`, `isolateParseEvents`, `subtitleStatus`)
 - **Verification Host**: macOS Apple Silicon (`darwin/arm64`), Go `1.25.4`, Antigravity clean-context agent session
 
 ## Completed Milestones
