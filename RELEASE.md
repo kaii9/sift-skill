@@ -2,11 +2,11 @@ READY
 
 # Sift Skill v0.1.0 Release & Acceptance Report
 
-- **Date**: 2026-12-16
+- **Date**: 2026-12-18
 - **Repository**: `kaii9/sift-skill` (private; visibility MUST remain private until `kaii9` explicitly approves public release)
 - **Skill Name**: `sift` (`skills/sift/SKILL.md`, `skills/sift/agents/openai.yaml`, `skills/sift/references/cli-contract-v1.md`)
 - **Minimum CLI Version**: `sift-cli >= 0.1.0` (latest verified `0.2.0`, protocol `schemaVersion: 1`)
-- **Verified Sift Engine Build**: Local `2.7.0` development build (`link-downloader/pan/bin/sift-engine`, with P1 capabilities `capabilities`, `clientRequestId`, `readOnlyParse`, `isolateParseEvents`, `subtitleStatus`)
+- **Verified Sift Engine Build**: `kaii9/sift` `2.7.0` (`dff5ce4` + companion loopback optimizations; local `link-downloader/pan/bin/sift-engine` with full P1 capabilities `capabilities`, `clientRequestId`, `readOnlyParse`, `isolateParseEvents`, `subtitleStatus`)
 - **Verification Host**: macOS Apple Silicon (`darwin/arm64`), Go `1.25.4`, Antigravity clean-context agent session
 
 ## Completed Milestones
@@ -22,12 +22,12 @@ READY
 python3 scripts/validate_skill.py --cli /path/to/sift-cli
 ```
 
-- **Result**: `OK: skills/sift passed Agent Skills validation, verified 8 CLI examples against <cli>`
+- **Result**: `OK: skills/sift passed Agent Skills validation, verified 9 CLI examples against <cli>`
   - YAML frontmatter (`name == "sift"`, length/pattern, bilingual `description <= 1024`)
   - `agents/openai.yaml` metadata fields
   - All relative links resolve inside `skills/sift/`
   - Zero user-home absolute paths, Bearer tokens, or cookies in repository files
-  - All 8 `sift-cli` example commands in `SKILL.md` pass CLI argument parsing (exit `3` `TOKEN_MISSING` in tokenless sandbox, never exit `2`)
+  - All 9 `sift-cli` example commands in `SKILL.md` pass CLI argument parsing (exit `3` `TOKEN_MISSING` in tokenless sandbox, never exit `2`)
 
 ## S02 Clean-Session Behavioral Verification Matrix (11 / 11 PASS)
 
@@ -54,5 +54,5 @@ Two minor `SKILL.md` clarifications discovered during S02 (multi-link `inspect` 
 ## Unverified Environments & Pre-Public Checklist for `kaii9`
 
 1. **External Host Clients & Windows**: S02 ran in a clean Antigravity agent session on macOS Apple Silicon. Live UI installation/invocation inside standalone **Codex**, **Claude Code**, and **Windows x64** environments has not been executed locally (the repository follows the standard `skills/sift/SKILL.md` + `agents/openai.yaml` layout and runs multi-OS CI validation).
-2. **Matching `kaii9/sift` Engine Release**: Public `kaii9/sift@main` (`2e6505ec`) does not yet ship the local HTTP RPC/SSE and subtitle search APIs required by `sift-cli`. Recommend releasing the updated `kaii9/sift` 2.7.0+ build before or together with making `sift-cli` and `sift-skill` public.
+2. **Tagged `kaii9/sift` Binary Release**: `kaii9/sift@main` (`dff5ce4`) now includes the local HTTP RPC/SSE, subtitle search, and P1 capability APIs required by `sift-cli`. Publishing a tagged `kaii9/sift` release (e.g., `v2.7.0`) before or together with making `sift-cli` and `sift-skill` public will give end users prebuilt binaries.
 3. **License & Visibility Decision**: Review `LICENSE` (MIT vs GPLv3), audit commit histories of both repos, and manually decide whether to flip `kaii9/sift-cli` and `kaii9/sift-skill` from **private** to **public**.
