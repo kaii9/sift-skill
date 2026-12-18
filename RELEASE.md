@@ -3,7 +3,8 @@ READY
 # Sift Skill v0.2.0 Release & Acceptance Report
 
 - **Date**: 2026-12-18
-- **Repository**: `kaii9/sift-skill` (private; visibility MUST remain private until `kaii9` explicitly approves public release)
+- **Repository**: [`kaii9/sift-skill`](https://github.com/kaii9/sift-skill) (public, MIT License)
+- **Published Release**: [`v0.2.0`](https://github.com/kaii9/sift-skill/releases/tag/v0.2.0) (`.tar.gz`, `.zip`, and `SHA256SUMS.txt`)
 - **Skill Name**: `sift` (`skills/sift/SKILL.md`, `skills/sift/agents/openai.yaml`, `skills/sift/references/cli-contract-v1.md`)
 - **Compatible CLI Version**: `sift-cli >= 0.1.0` (verified on **`0.3.0`**, protocol `schemaVersion: 1`)
 - **Verified Sift Engine**: [`kaii9/sift@v2.8.0`](https://github.com/kaii9/sift/releases/tag/v2.8.0) (`3c575d8`, local `link-downloader/pan/bin/sift-engine` with full P1 + v2.8.0 capabilities)
@@ -13,7 +14,7 @@ READY
 
 - **S01**: Authored `skills/sift/SKILL.md` (bilingual zh/en trigger description, preflight `doctor`, intent-to-command mapping, anti-duplicate `SUBMISSION_UNKNOWN` protocol, prompt-injection defense, no-trigger guard), `skills/sift/agents/openai.yaml` (Codex metadata), `skills/sift/references/cli-contract-v1.md`, and `scripts/validate_skill.py`.
 - **S02 (v0.2.0 re-verified against Sift v2.8.0 + `sift-cli` v0.3.0)**: Clean-session behavioral verification executed by a fresh, isolated subagent reading ONLY `skills/sift/SKILL.md` and `references/cli-contract-v1.md`, running against a live isolated Sift Engine `v2.8.0` (configured with `speed_limit_kbps: 2048`) + compiled `sift-cli` `v0.3.0` + self-generated fixtures (`lesson.html`, 360p/720p/1440p `multires.html`, audio-rendition `audio.html`, prompt-injection `inject.html`, and TCP cut-off proxy).
-- **R01 / v0.2.0 Release Readiness**: Bilingual `README.md` / `README.en.md`, `LICENSE` (MIT — confirm before public release), multi-OS validation CI (`.github/workflows/ci.yml`), automated tag-release workflow (`.github/workflows/release.yml`), and secret/local-path hygiene scan (`scripts/validate_skill.py` passing with 0 findings).
+- **R01 / v0.2.0 Release Readiness**: Bilingual `README.md` / `README.en.md`, `LICENSE` (MIT), multi-OS validation CI (`.github/workflows/ci.yml`), automated tag-release workflow (`.github/workflows/release.yml`), and secret/local-path hygiene scan (`scripts/validate_skill.py` passing with 0 findings).
 
 ## Automated Validation Evidence
 
@@ -47,7 +48,6 @@ All cases ran in a fresh isolated agent session against real local Sift Engine `
 
 Three minor precision clarifications surfaced during verification (`data.subtitleStatus` optional when `saveSubs: false`, `probe.duration == 0` meaning unknown on HLS, and per-cue `filepath`/`fileExists` in `subtitleMatches`) were folded into `SKILL.md` and re-validated.
 
-## Unverified Environments & Pre-Public Checklist for `kaii9`
+## Unverified Environments & Known Limitations
 
 1. **External Host Clients & Windows/Linux**: S02 ran in a clean Antigravity agent session on macOS Apple Silicon. Live UI installation/invocation inside standalone **Codex**, **Claude Code**, **Windows x64**, and **Linux** environments has not been executed locally (the repository follows the standard `skills/sift/SKILL.md` + `agents/openai.yaml` layout and runs multi-OS CI validation).
-2. **Release Tag & Visibility Decision**: `kaii9/sift` `v2.8.0` is live. When ready to publish, review `LICENSE` (MIT vs GPLv3), manually switch `kaii9/sift-cli` and `kaii9/sift-skill` from **private** to **public**, and push tags (`v0.3.0` on `sift-cli`, `v0.2.0` on `sift-skill`) to trigger automated GitHub Releases.
