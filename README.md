@@ -22,8 +22,8 @@ Sift Engine (kaii9/sift >= 2.7.0)
 
 | 组件 | 最低要求 | 说明 |
 | --- | --- | --- |
-| `sift-cli` | `>= 0.1.0`（位于 `PATH` 中） | 协议 `schemaVersion: 1` |
-| `sift-engine` | `>= 2.7.0`（含本机 HTTP RPC/SSE） | 需先启动 Sift 桌面端或无界面引擎并配置本机令牌 |
+| `sift-cli` | `>= 0.1.0`（推荐 `>= 0.3.0`，位于 `PATH` 中） | 协议 `schemaVersion: 1`；`0.3.0+` 新增 `--audio`/`--audio-format`、`tasks --wait` 与 v2.8.0 `engineSettings` 检测 |
+| `sift-engine` | `>= 2.7.0`（推荐 **[Sift v2.8.0](https://github.com/kaii9/sift/releases/tag/v2.8.0)**） | 需先开启 Sift 桌面端「设置 → 网络与手机访问」（含 Tailscale 模式自动 `127.0.0.1` 回环监听）或运行无头引擎 |
 | 支持的 AI 客户端 | Codex、Claude Code、Antigravity 及兼容 `skills/<name>/SKILL.md` 的 Agent 客户端 | 附带 Codex 展示元数据 `skills/sift/agents/openai.yaml` |
 
 ## 安装
@@ -61,10 +61,12 @@ cp -R /path/to/sift-skill/skills/sift .agents/skills/sift
   > 看看这个链接是什么，先别下载：`<URL>`
 - **下载单视频到项目目录，限制最高画质并保留字幕**：
   > 把这个网页视频下到 `./clips` 目录，最高 1080P，保留字幕：`<URL>`
+- **仅提取音频 / 转为 MP3**：
+  > 只把这个视频的音频提取成 MP3 保存到 `./audio`：`<URL>`
 - **精确截取片段并保留对齐后的字幕**：
   > 把这条视频的第 6 到 10 秒保存到 `./clips`，保留字幕：`<URL>`
-- **查询下载任务进度与成品状态**：
-  > 查一下刚才那个下载任务完成了没有
+- **等待或查询下载任务进度与成品状态**：
+  > 等刚才那个任务下载完，确认成品和字幕是否落盘
 - **检索本地资料库与字幕时间码**：
   > 查一下资料库里提到 Shutter priority 的片段和时间码
 

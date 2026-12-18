@@ -22,8 +22,8 @@ Sift Engine (kaii9/sift >= 2.7.0)
 
 | Component | Minimum Requirement | Notes |
 | --- | --- | --- |
-| `sift-cli` | `>= 0.1.0` on `PATH` | JSON protocol `schemaVersion: 1` |
-| `sift-engine` | `>= 2.7.0` (with local HTTP RPC/SSE) | Sift desktop app or headless engine running locally with token configured |
+| `sift-cli` | `>= 0.1.0` on `PATH` (recommended `>= 0.3.0`) | JSON protocol `schemaVersion: 1`; `0.3.0+` adds `--audio`/`--audio-format`, `tasks --wait`, and v2.8.0 `engineSettings` check |
+| `sift-engine` | `>= 2.7.0` (recommended **[Sift v2.8.0](https://github.com/kaii9/sift/releases/tag/v2.8.0)**) | Sift desktop with **Settings → Network & Remote** enabled (all modes incl. Tailscale auto-bind `127.0.0.1`) or Linux headless server |
 | AI Clients | Codex, Claude Code, Antigravity, and Agent Skills-compatible hosts | Includes Codex metadata at `skills/sift/agents/openai.yaml` |
 
 ## Installation
@@ -59,10 +59,12 @@ cp -R /path/to/sift-skill/skills/sift .agents/skills/sift
   > Check what this link is without downloading it: `<URL>`
 - **Download with resolution cap and subtitles**:
   > Download this video webpage to `./clips`, max 1080p, keep subtitles: `<URL>`
+- **Extract audio-only / MP3**:
+  > Extract only the audio as MP3 into `./audio`: `<URL>`
 - **Precise clip with aligned subtitles**:
   > Save seconds 6 to 10 of this video to `./clips` with subtitles: `<URL>`
-- **Check an existing download task**:
-  > Check the status of that clip task we just started
+- **Wait for or inspect an existing download task**:
+  > Wait for that download task to finish and verify the files on disk
 - **Search local library & subtitle timecodes**:
   > Find clips mentioning "Shutter priority" in my Sift library and report exact timecodes
 

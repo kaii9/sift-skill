@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.2.0)'
+        required: true
+      draft:
+        description: 'Create as draft release'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Agent Skill validation
+        run: python3 scripts/validate_skill.py
+
+  release:
+    name: Package & Publish Skill Release
+    needs: [validate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build skill release archives and SHA256SUMS
+        id: pkg
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="${{ inputs.tag }}"
+          fi
+          VER="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+          STAGE="dist/sift-skill_${VER}"
+          mkdir -p "${STAGE}/skills" dist/assets
+          cp -R skills/sift "${STAGE}/skills/sift"
+          cp README.md README.en.md LICENSE "${STAGE}/"
+
+          tar -C dist -czf "dist/assets/sift-skill_${VER}.tar.gz" "sift-skill_${VER}"
+          (cd dist && zip -q -r "assets/sift-skill_${VER}.zip" "sift-skill_${VER}")
+          (cd dist/assets && sha256sum sift-skill_*.tar.gz sift-skill_*.zip > SHA256SUMS.txt)
+          cat dist/assets/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.pkg.outputs.tag }}"
+          DRAFT_FLAG=""
+          if [ "${{ inputs.draft }}" = "true" ]; then
+            DRAFT_FLAG="--draft"
+          fi
+          cat > release-notes.md << EOF
+          # Sift Agent Skill ${TAG}
+
+          Agent Skills package (\`skills/sift/SKILL.md\`) enabling Codex, Claude Code, Antigravity, and compatible AI assistants to drive local [Sift (析流) v2.8.0+](https://github.com/kaii9/sift/releases/latest) via [\`sift-cli\`](https://github.com/kaii9/sift-cli).
+
+          ## Highlights
+          - Aligned with **Sift v2.8.0** and **sift-cli v0.3.0** (backward compatible with \`sift-cli >= 0.1.0\`, protocol \`schemaVersion: 1\`).
+          - Prefers single-command \`sift-cli tasks --wait --wait-timeout 60s --json <TASK_ID>\` with graceful \`WAIT_TIMEOUT\` handling.
+          - Supports explicit audio-only / MP3 extraction (\`--audio\` / \`--audio-format mp3\`).
+          - Surfaces safe \`engineSettings\` diagnostics (\`speedLimitKbps\`, \`maxConcurrent\`) in \`doctor\` and updated Sift v2.8.0 Tailscale/Linux headless setup hints.
+          - Preserves all hard safety boundaries: zero credential exposure, zero unauthorized downloads, anti-duplicate \`SUBMISSION_UNKNOWN\` protocol, and prompt-injection defense.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Sift Agent Skill ${TAG}" --notes-file release-notes.md
+            gh release upload "$TAG" dist/assets/* --clobber
+          else
+            gh release create "$TAG" dist/assets/* \
+              --title "Sift Agent Skill ${TAG}" \
+              --notes-file release-notes.md \
+              $DRAFT_FLAG
+          fi

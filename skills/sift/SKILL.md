@@ -2,10 +2,11 @@
 name: sift
 description: >-
   Use the local Sift (析流) downloader via `sift-cli --json` to classify media links,
-  download authorized single-webpage videos or precise time-range clips with aligned
-  subtitles to a local directory, track Sift media download tasks, and search the local
-  Sift library and indexed subtitle timecodes. 适用于用户提供视频/媒体链接要求「看看链接是什么、
-  先别下载、下载视频/最高画质/保留字幕、截取第 X 到 Y 秒片段、查询下载任务进度、搜索本地资料库或字幕原句与时间码」等场景。
+  download authorized single-webpage videos, audio-only/MP3 tracks, or precise time-range
+  clips with aligned subtitles to a local directory, track or wait on Sift media tasks,
+  and search the local Sift library and indexed subtitle timecodes. 适用于用户提供视频/媒体链接要求
+  「看看链接是什么、先别下载、下载视频/最高画质/提取音频MP3/保留字幕、截取第 X 到 Y 秒片段、
+  查询或等待下载任务完成、搜索本地资料库或字幕原句与时间码」等场景。
   Do NOT trigger for general Q&A, unrelated coding tasks, or external cloud/scraping services.
 ---
 
@@ -51,16 +52,19 @@ sift-cli doctor --json
 ```
 
 Verify `schemaVersion == 1`, `ok == true`, `data.connected == true`, and
-`data.authenticated == true`.
+`data.authenticated == true`. Note `data.engineVersion` (v2.8.0+ recommended),
+`data.capabilities`, and optional `data.engineSettings` (`maxConcurrent`, `speedLimitKbps`—useful
+if downloads are globally rate-limited).
 
 If preflight fails, stop and give targeted local instructions (never ask for the token):
 - **`sift-cli` not found**: Instruct the user to install `sift-cli` onto `PATH` from `kaii9/sift-cli`.
 - **`TOKEN_MISSING` / `INSECURE_CONFIG` / `AUTH_FAILED` (exit 3)**: Instruct the user to
-  enable Local/Remote Access in Sift desktop settings (or headless engine), write the local
-  token into their local `config.json` with `chmod 600` (or export `SIFT_TOKEN` in their
-  local shell), and re-run.
-- **`ENGINE_UNREACHABLE` (exit 3)**: Instruct the user to start Sift (or `sift-engine --headless`)
-  with local access enabled on `127.0.0.1:<port>` (default `8787`).
+  enable access in Sift v2.8.0+ **Settings → Network & Remote** (they can click **Copy CLI
+  Config**; all modes including Tailscale automatically bind `127.0.0.1`), save it to their
+  local `config.json` with `chmod 600` (or export `SIFT_TOKEN` in their local shell), and re-run.
+- **`ENGINE_UNREACHABLE` (exit 3)**: Instruct the user to start Sift desktop (with Network &
+  Remote enabled) or the Linux headless server (`./start.sh -http 127.0.0.1:8787`) on
+  `127.0.0.1:<port>` (default `8787`).
 - **Protocol mismatch (`schemaVersion != 1`)**: Stop all write actions (`download`) and ask
   the user to align `sift-cli` and `sift` skill versions.
 
@@ -93,7 +97,8 @@ sift-cli inspect --probe --json -- '<URL>'
 
 - Without `--probe` (or if `PROBE_UNSUPPORTED` is returned by an older engine), explicitly note
   that classification-only `inspect` (`detectLinks`) does not fetch the target webpage or probe
-  available resolutions.
+  available resolutions. When `--probe` returns `probe.duration == 0`, report duration as unknown
+  (common on HLS playlists) rather than "0s".
 - If `acceptedInV1` is `false` (`direct_file`, `cloud_drive`, `telegram`, `magnet`, `mixed`),
   explain that v1 CLI handles single video webpages only and direct the user to the Sift
   desktop app for cloud drives, direct files, Telegram, magnets, or batches. Never redirect
@@ -115,6 +120,9 @@ Only proceed when the user explicitly requests a download for a single video web
      `<=` the cap. Never silently download a higher resolution than requested. If the user
      requires an exact resolution or CLI returns `QUALITY_UNAVAILABLE`, report the available
      resolutions from `error.details` and ask how to proceed before omitting `--quality`.
+   - **Audio-only / MP3 (`--audio` / `--audio-format`)**: When the user explicitly asks for
+     audio only (e.g., "提取音频", "下载 MP3"), pass `--audio` (best source track) or
+     `--audio-format mp3|aac|opus` (`sift-cli >= 0.3.0`). Never combine `--audio` with `--quality`.
    - **Subtitles (`--subtitle`)**: Include `--subtitle` when the user asks to keep/download
      subtitles.
    - **Output directory (`--output`)**: Pass `--output '<DIR>'` when the user specifies a
@@ -131,6 +139,11 @@ Only proceed when the user explicitly requests a download for a single video web
 Full video with max quality, subtitles, and custom output directory:
 ```bash
 sift-cli download --json --quality 1080p --subtitle --output './clips' -- '<URL>'
+```
+
+Audio-only extraction (MP3) to a custom directory:
+```bash
+sift-cli download --json --audio-format mp3 --output './audio' -- '<URL>'
 ```
 
 Precise time-range clip (seconds 6 to 10) with aligned subtitles:
@@ -151,7 +164,14 @@ sift-cli download --json --start 6 --end 10 --subtitle --output './clips' -- '<U
 
 ### C. Track Task Status & Verify Local Output
 
-After receiving `taskId`, or when the user asks about an existing task ("查一下刚才那个任务"):
+After receiving `taskId`, wait for completion (preferred on `sift-cli >= 0.3.0`, single command
+without shell sleep loops) or inspect an existing task ("查一下刚才那个任务"):
+
+```bash
+sift-cli tasks --wait --wait-timeout 60s --json '<TASK_ID>'
+```
+
+For an instant one-shot status check (or fallback on older `sift-cli` builds):
 
 ```bash
 sift-cli tasks --json '<TASK_ID>'
@@ -163,10 +183,12 @@ To inspect the full queue (e.g., after `SUBMISSION_UNKNOWN` or when no `taskId` 
 sift-cli tasks --json
 ```
 
-- **Polling**: After submitting a download, poll `sift-cli tasks --json '<TASK_ID>'` every
-  2–5 seconds while `data.status` is `queued`, `running`, or `merging`. Cap automatic polling
-  around 60 seconds per turn (unless the user explicitly asks to keep waiting); if still in
-  progress, report `taskId`, `status`, `progress`, and `stage`, and offer to keep checking.
+- **Waiting & Polling**: After submitting a download, prefer `sift-cli tasks --wait --wait-timeout 60s --json '<TASK_ID>'`
+  so the CLI polls cleanly until `done`, `exists`, `failed`, or `canceled`. If `--wait` returns
+  a `WAIT_TIMEOUT` warning while `data.status` is still `queued`, `running`, or `merging`,
+  report `taskId`, `status`, `progress`, and `stage`, and offer to keep waiting (never re-run
+  `download`). When using an older `sift-cli` without `--wait`, poll `sift-cli tasks --json '<TASK_ID>'`
+  every 2–5 seconds up to ~60 seconds per turn.
 - **Always read `data.status`**: Querying a `failed` or `canceled` task returns exit code `0`
   with `ok: true` and `data.status == "failed"`.
 - **Reuse the same `taskId`**: Never re-submit `download` when asked to check an existing task,
@@ -178,10 +200,10 @@ sift-cli tasks --json
   - Task ID (`data.taskId`) and final status (`data.status`)
   - Actual quality / section (`data.quality`, `data.section`)
   - Primary file path, existence, and size (`data.file.path`, `data.file.exists`, `data.file.size`)
-  - Subtitle delivery (`data.subtitlesDelivered`, `data.subtitleStatus` such as `saved`,
-    `rate_limited`, `needs_login`, `align_failed`, `empty_in_clip`, or `none`, subtitle attachment
-    paths from `data.attachments`, and any `SUBTITLE_MISSING` warning while confirming the video
-    file was preserved)
+  - Subtitle delivery (`data.subtitlesDelivered`, optional `data.subtitleStatus` when subtitles were
+    requested—such as `saved`, `rate_limited`, `needs_login`, `align_failed`, `empty_in_clip`, or
+    `none`; omitted when `saveSubs: false`—subtitle attachment paths from `data.attachments`, and any
+    `SUBTITLE_MISSING` warning while confirming the video file was preserved)
   - Any errors (`data.error`, `data.needsLogin`) truthfully without modifying/deleting user files.
 
 ### D. Search Local Library & Subtitle Timecodes
@@ -195,7 +217,8 @@ sift-cli search --json -- '<QUERY>'
 Optional filters: `--limit <N>`, `--content-type video|audio|gallery|all`, `--source <KEY>`.
 
 - Report only actual results returned in `data.items` with their `title`, `quality`,
-  `filepath`, `fileExists`, and `subtitleMatches` (`text`, `timecode`, `startMs`, `endMs`).
+  `filepath`, `fileExists`, and `subtitleMatches` (`text`, `timecode`, `startMs`, `endMs`,
+  `filepath`, `fileExists`).
 - Never fabricate timecodes or quotes when no match exists.
 - If `item.fileExists` is `false`, explicitly mark the file as missing/moved on disk.
 - Check `data.subtitleSearch`:
