@@ -1,6 +1,6 @@
 # Sift Agent Skill (`sift`)
 
-[English](./README.en.md) · 技能入口 [skills/sift/SKILL.md](./skills/sift/SKILL.md) · 验收记录 [RELEASE.md](./RELEASE.md)
+**中文** · [English](./README.en.md) · 技能入口 [skills/sift/SKILL.md](./skills/sift/SKILL.md) · 验收记录 [RELEASE.md](./RELEASE.md)
 
 `sift-skill` 是符合 **Agent Skills** 规范的独立技能仓库，让 **Codex**、**Claude Code**、**Antigravity** 及其他支持 Agent Skills 的 AI 助手通过本机 [`sift-cli`](https://github.com/kaii9/sift-cli) 驱动 [Sift（析流）](https://github.com/kaii9/sift) 完成视频链接识别、单视频与精确片段下载、字幕时间轴对齐、任务追踪与本地资料库检索。
 
@@ -23,12 +23,14 @@ Sift Engine (kaii9/sift >= 2.7.0)
 | 组件 | 最低要求 | 说明 |
 | --- | --- | --- |
 | `sift-cli` | `>= 0.1.0`（推荐 `>= 0.3.0`，位于 `PATH` 中） | 协议 `schemaVersion: 1`；`0.3.0+` 新增 `--audio`/`--audio-format`、`tasks --wait` 与 v2.8.0 `engineSettings` 检测 |
-| `sift-engine` | `>= 2.7.0`（推荐 **[Sift v2.8.0](https://github.com/kaii9/sift/releases/tag/v2.8.0)**） | 需先开启 Sift 桌面端「设置 → 网络与手机访问」（含 Tailscale 模式自动 `127.0.0.1` 回环监听）或运行无头引擎 |
+| `sift-engine` | `>= 2.7.0`（推荐 **[Sift v2.8.0](https://github.com/kaii9/sift/releases/tag/v2.8.0)**） | 需先开启 Sift 桌面端「偏好设置 → 网络与手机访问」（含 Tailscale 模式自动 `127.0.0.1` 回环监听）或运行无头引擎 |
 | 支持的 AI 客户端 | Codex、Claude Code、Antigravity 及兼容 `skills/<name>/SKILL.md` 的 Agent 客户端 | 附带 Codex 展示元数据 `skills/sift/agents/openai.yaml` |
 
 ## 安装
 
 先按照 [`kaii9/sift-cli`](https://github.com/kaii9/sift-cli) 的说明安装并配置好 `sift-cli`，确认 `sift-cli doctor --json` 返回 `"ok": true`。
+
+可直接从 [GitHub Releases](https://github.com/kaii9/sift-skill/releases/latest) 下载压缩包解压，或按下方命令克隆仓库后复制 `skills/sift` 目录到对应客户端。
 
 ### 安装到 Codex
 

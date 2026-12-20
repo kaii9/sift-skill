@@ -1,6 +1,6 @@
 # Sift Agent Skill (`sift`)
 
-[中文文档](./README.md) · Skill Entry [skills/sift/SKILL.md](./skills/sift/SKILL.md) · Release Report [RELEASE.md](./RELEASE.md)
+[中文](./README.md) · **English** · Skill Entry [skills/sift/SKILL.md](./skills/sift/SKILL.md) · Release Report [RELEASE.md](./RELEASE.md)
 
 `sift-skill` is a standalone **Agent Skills** repository enabling **Codex**, **Claude Code**, **Antigravity**, and other Agent Skills-compatible AI assistants to operate the local [Sift (析流)](https://github.com/kaii9/sift) downloader via [`sift-cli`](https://github.com/kaii9/sift-cli).
 
@@ -29,6 +29,8 @@ Sift Engine (kaii9/sift >= 2.7.0)
 ## Installation
 
 First install and configure [`kaii9/sift-cli`](https://github.com/kaii9/sift-cli) and verify `sift-cli doctor --json` returns `"ok": true`.
+
+You can download and extract an archive from [GitHub Releases](https://github.com/kaii9/sift-skill/releases/latest), or clone the repository and copy `skills/sift` into your client's skills directory:
 
 ### Codex
 
