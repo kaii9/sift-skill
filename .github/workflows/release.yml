@@ -76,7 +76,7 @@ jobs:
           cat > release-notes.md << EOF
           # Sift Agent Skill ${TAG}
 
-          Agent Skills package (\`skills/sift/SKILL.md\`) enabling Codex, Claude Code, Antigravity, and compatible AI assistants to drive local [Sift (析流) v2.8.0+](https://github.com/kaii9/sift/releases/latest) via [\`sift-cli\`](https://github.com/kaii9/sift-cli).
+          Agent Skills package (\`skills/sift/SKILL.md\`) enabling Codex, Claude Code, Antigravity, and compatible AI assistants to drive local [Sift (析流) v2.8.0+](https://github.com/kaii9/sift-download-every-link/releases/latest) via [\`sift-cli\`](https://github.com/kaii9/sift-cli).
 
           ## Highlights
           - Aligned with **Sift v2.8.0** and **sift-cli v0.3.0** (backward compatible with \`sift-cli >= 0.1.0\`, protocol \`schemaVersion: 1\`).

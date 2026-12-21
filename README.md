@@ -2,7 +2,7 @@
 
 **中文** · [English](./README.en.md) · 技能入口 [skills/sift/SKILL.md](./skills/sift/SKILL.md) · 验收记录 [RELEASE.md](./RELEASE.md)
 
-`sift-skill` 是符合 **Agent Skills** 规范的独立技能仓库，让 **Codex**、**Claude Code**、**Antigravity** 及其他支持 Agent Skills 的 AI 助手通过本机 [`sift-cli`](https://github.com/kaii9/sift-cli) 驱动 [Sift（析流）](https://github.com/kaii9/sift) 完成视频链接识别、单视频与精确片段下载、字幕时间轴对齐、任务追踪与本地资料库检索。
+`sift-skill` 是符合 **Agent Skills** 规范的独立技能仓库，让 **Codex**、**Claude Code**、**Antigravity** 及其他支持 Agent Skills 的 AI 助手通过本机 [`sift-cli`](https://github.com/kaii9/sift-cli) 驱动 [Sift（析流）](https://github.com/kaii9/sift-download-every-link) 完成视频链接识别、单视频与精确片段下载、字幕时间轴对齐、任务追踪与本地资料库检索。
 
 全部下载与剪辑均在用户本机执行，无需云服务器，无需额外购买大模型 API，不把用户账号凭据或令牌暴露给 AI。
 
@@ -15,7 +15,7 @@ AI Agent 加载 skills/sift/SKILL.md
     ↓  调用 PATH 中的 sift-cli --json（绝不重复实现下载器或直连引擎）
 sift-cli (kaii9/sift-cli, schemaVersion: 1)
     ↓  127.0.0.1 本地受限令牌鉴权
-Sift Engine (kaii9/sift >= 2.7.0)
+Sift Engine (kaii9/sift-download-every-link >= 2.7.0)
 ```
 
 ## 依赖与版本兼容性
@@ -23,7 +23,7 @@ Sift Engine (kaii9/sift >= 2.7.0)
 | 组件 | 最低要求 | 说明 |
 | --- | --- | --- |
 | `sift-cli` | `>= 0.1.0`（推荐 `>= 0.3.0`，位于 `PATH` 中） | 协议 `schemaVersion: 1`；`0.3.0+` 新增 `--audio`/`--audio-format`、`tasks --wait` 与 v2.8.0 `engineSettings` 检测 |
-| `sift-engine` | `>= 2.7.0`（推荐 **[Sift v2.8.0](https://github.com/kaii9/sift/releases/tag/v2.8.0)**） | 需先开启 Sift 桌面端「偏好设置 → 网络与手机访问」（含 Tailscale 模式自动 `127.0.0.1` 回环监听）或运行无头引擎 |
+| `sift-engine` | `>= 2.7.0`（推荐 **[Sift v2.8.0](https://github.com/kaii9/sift-download-every-link/releases/tag/v2.8.0)**） | 需先开启 Sift 桌面端「偏好设置 → 网络与手机访问」（含 Tailscale 模式自动 `127.0.0.1` 回环监听）或运行无头引擎 |
 | 支持的 AI 客户端 | Codex、Claude Code、Antigravity 及兼容 `skills/<name>/SKILL.md` 的 Agent 客户端 | 附带 Codex 展示元数据 `skills/sift/agents/openai.yaml` |
 
 ## 安装

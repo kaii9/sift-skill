@@ -7,7 +7,7 @@ READY
 - **Published Release**: [`v0.2.0`](https://github.com/kaii9/sift-skill/releases/tag/v0.2.0) (`.tar.gz`, `.zip`, and `SHA256SUMS.txt`)
 - **Skill Name**: `sift` (`skills/sift/SKILL.md`, `skills/sift/agents/openai.yaml`, `skills/sift/references/cli-contract-v1.md`)
 - **Compatible CLI Version**: `sift-cli >= 0.1.0` (verified on **`0.3.0`**, protocol `schemaVersion: 1`)
-- **Verified Sift Engine**: [`kaii9/sift@v2.8.0`](https://github.com/kaii9/sift/releases/tag/v2.8.0) (`3c575d8`, local `link-downloader/pan/bin/sift-engine` with full P1 + v2.8.0 capabilities)
+- **Verified Sift Engine**: [`kaii9/sift-download-every-link@v2.8.0`](https://github.com/kaii9/sift-download-every-link/releases/tag/v2.8.0) (`3c575d8`, local `link-downloader/pan/bin/sift-engine` with full P1 + v2.8.0 capabilities)
 - **Verification Host**: macOS Apple Silicon (`darwin/arm64`), Go `1.25.4`, clean-context Antigravity agent session
 
 ## Completed Milestones
