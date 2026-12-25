@@ -107,6 +107,7 @@ def validate_skill_md() -> list[str]:
         "download",
         "tasks",
         "search",
+        "cloud",
         "SUBMISSION_UNKNOWN",
         "--json",
         "file.exists",
@@ -152,9 +153,12 @@ def substitute_placeholders(args: list[str]) -> list[str]:
         "<URL>": "https://example.com/watch?v=demo123",
         "<URL1> <URL2>": "https://example.com/watch?v=demo1 https://example.com/file.mp4",
         "<TASK_ID>": "vid-42",
+        "<HISTORY_ID>": "42",
+        "<JOB_ID>": "11",
         "<QUERY>": "Shutter priority",
         "<TEXT>": "Shutter priority",
         "<DIR>": "./clips",
+        "<PATH>": ".",
     }
     out: list[str] = []
     for a in args:

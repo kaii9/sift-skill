@@ -1,11 +1,11 @@
 interface:
   display_name: "Sift"
-  short_description: "Inspect links, download videos/audio/clips with aligned subtitles, wait on tasks, and search the local Sift library via sift-cli."
-  default_prompt: "Use $sift with sift-cli --json to inspect links, download single-webpage videos, audio/MP3 tracks, or precise clips with subtitles, track/wait on media task status, or search local Sift library subtitle timecodes."
+  short_description: "Inspect links, download videos/audio/clips with subtitles, search full subtitle cues, and sync artifacts to cloud via sift-cli."
+  default_prompt: "Use $sift with sift-cli --json to inspect links, download single-webpage videos, audio/MP3 tracks, or precise clips with subtitles, track/wait on tasks, search local library subtitle timecodes, or check/run Sift cloud sync."
 policy:
   allow_implicit_invocation: true
 dependencies:
   tools:
     - type: "cli"
       value: "sift-cli"
-      description: "Local Sift CLI bridge (contract v1, >= 0.1.0, recommended >= 0.3.0 for Sift v2.8.0+) on PATH"
+      description: "Local Sift CLI bridge (contract v1, >= 0.1.0, recommended >= 0.4.0 for Sift v2.8.2+) on PATH"

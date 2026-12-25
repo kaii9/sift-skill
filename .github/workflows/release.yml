@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v0.2.0)'
+        description: 'Release tag (e.g. v0.3.0)'
         required: true
       draft:
         description: 'Create as draft release'
@@ -27,8 +27,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Run Agent Skill validation
@@ -39,7 +39,7 @@ jobs:
     needs: [validate]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build skill release archives and SHA256SUMS
         id: pkg
         run: |
@@ -76,14 +76,14 @@ jobs:
           cat > release-notes.md << EOF
           # Sift Agent Skill ${TAG}
 
-          Agent Skills package (\`skills/sift/SKILL.md\`) enabling Codex, Claude Code, Antigravity, and compatible AI assistants to drive local [Sift (析流) v2.8.0+](https://github.com/kaii9/sift-download-every-link/releases/latest) via [\`sift-cli\`](https://github.com/kaii9/sift-cli).
+          Agent Skills package (\`skills/sift/SKILL.md\`) enabling Codex, Claude Code, Antigravity, and compatible AI assistants to drive local [Sift (析流) v2.8.x](https://github.com/kaii9/sift-download-every-link/releases/latest) via [\`sift-cli\`](https://github.com/kaii9/sift-cli).
 
           ## Highlights
-          - Aligned with **Sift v2.8.0** and **sift-cli v0.3.0** (backward compatible with \`sift-cli >= 0.1.0\`, protocol \`schemaVersion: 1\`).
-          - Prefers single-command \`sift-cli tasks --wait --wait-timeout 60s --json <TASK_ID>\` with graceful \`WAIT_TIMEOUT\` handling.
-          - Supports explicit audio-only / MP3 extraction (\`--audio\` / \`--audio-format mp3\`).
-          - Surfaces safe \`engineSettings\` diagnostics (\`speedLimitKbps\`, \`maxConcurrent\`) in \`doctor\` and updated Sift v2.8.0 Tailscale/Linux headless setup hints.
-          - Preserves all hard safety boundaries: zero credential exposure, zero unauthorized downloads, anti-duplicate \`SUBMISSION_UNKNOWN\` protocol, and prompt-injection defense.
+          - Aligned with **Sift v2.8.1 / v2.8.2** and **sift-cli v0.4.0** (backward compatible with \`sift-cli >= 0.1.0\`, protocol \`schemaVersion: 1\`).
+          - Deep subtitle cue retrieval (\`search --all-subtitles\` and \`search --history-id <ID>\` for up to 100 cues via v2.8.1 \`historySubtitleMatches\`), plus custom naming & subfolder path awareness.
+          - Multi-target cloud archive workflow (\`cloud status\`, \`cloud upload --task <ID>\`, \`cloud status --wait --job-id <ID>\`, and opt-in \`download --cloud-upload\` / \`--cover\`) with strict local-file preservation (\`keepLocal: true\` default) and zero PII/host-path exposure.
+          - Clean desktop-only routing for browser extension pairing/handoff, favorite collection import/auto-sync, cloud provider setup, and interactive subtitle-click playback.
+          - Preserves all hard safety boundaries: zero credential exposure, zero unauthorized downloads/uploads, anti-duplicate \`SUBMISSION_UNKNOWN\` protocol, and prompt-injection defense.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "Sift Agent Skill ${TAG}" --notes-file release-notes.md
