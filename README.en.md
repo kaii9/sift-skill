@@ -1,6 +1,8 @@
 # Sift Agent Skill (`sift`)
 
-[中文](./README.md) · **English** · Skill Entry [skills/sift/SKILL.md](./skills/sift/SKILL.md) · Release Report [RELEASE.md](./RELEASE.md)
+**v0.3.1** · [Manual setup](#manual) · [AI setup prompt](#agent) · [Verify and troubleshoot](#verify) · [Install skill](#install-skill)
+
+[中文](./README.md) · **English** · Skill Entry [skills/sift/SKILL.md](./skills/sift/SKILL.md) · Release Report [RELEASE.md](https://github.com/kaii9/sift-skill/blob/main/RELEASE.md)
 
 `sift-skill` is a standalone **Agent Skills** repository enabling **Codex**, **Claude Code**, **Antigravity**, and other Agent Skills-compatible AI assistants to operate the local [Sift (析流)](https://github.com/kaii9/sift-download-every-link) downloader via [`sift-cli`](https://github.com/kaii9/sift-cli).
 
@@ -26,18 +28,97 @@ Sift Engine (kaii9/sift-download-every-link >= 2.7.0)
 | `sift-engine` | `>= 2.7.0` (recommended **[Sift Latest](https://github.com/kaii9/sift-download-every-link/releases/latest)** / `v2.8.1+` & `v2.8.2`) | Sift desktop with **Settings → Network & Remote** enabled (all modes incl. Tailscale auto-bind `127.0.0.1`) or Linux headless server |
 | AI Clients | Codex, Claude Code, Antigravity, and Agent Skills-compatible hosts | Includes Codex metadata at `skills/sift/agents/openai.yaml` |
 
-## Installation
+<a id="manual"></a>
+## Manual setup
 
-First install and configure [`kaii9/sift-cli`](https://github.com/kaii9/sift-cli) and verify `sift-cli doctor --json` returns `"ok": true`.
+1. Start [Sift desktop](https://github.com/kaii9/sift-download-every-link/releases/latest) on the same computer. Enable access in **Settings → Network & Remote**. Choose **Localhost Only (127.0.0.1)** for a new local setup. Keep an existing working mode if you have one. Leave Sift running.
+2. Get the matching archive from [CLI Releases](https://github.com/kaii9/sift-cli/releases/latest). Choose darwin for macOS, arm64 for Apple silicon, and amd64 for 64-bit Intel or AMD. Compare the result of `shasum -a 256 FILE` on macOS, `sha256sum FILE` on Linux or `Get-FileHash FILE` in PowerShell with the matching entry in `SHA256SUMS.txt`. Extract the executable to a directory on your user PATH. Open a new terminal and run `sift-cli version --json`.
+3. Run `sift-cli doctor --json`. If connected and authenticated, skip to [verification](#verify). Otherwise, click **Copy CLI Config** in Sift and paste the entire JSON into the local editor below. Keep the actual port (default 8787) and token. Keep credentials out of chat, command lines and source control. Clear the clipboard after saving.
 
-You can download and extract an archive from [GitHub Releases](https://github.com/kaii9/sift-skill/releases/latest), or clone the repository and copy `skills/sift` into your client's skills directory:
+| OS | config.json |
+| --- | --- |
+| macOS | `~/Library/Application Support/sift-cli/config.json` |
+| Linux | `~/.config/sift-cli/config.json` |
+| Windows | `%APPDATA%\sift-cli\config.json` |
+
+**macOS / Linux** — Run these commands in a terminal. Check any existing file before editing. In nano, press Ctrl+O, Enter to save, then Ctrl+X to exit.
+
+```bash
+dir="$HOME/.config/sift-cli"
+if [ "$(uname -s)" = Darwin ]; then
+  dir="$HOME/Library/Application Support/sift-cli"
+fi
+mkdir -p "$dir" && (umask 077 && touch "$dir/config.json") &&
+  chmod 600 "$dir/config.json" && nano "$dir/config.json"
+```
+
+**Windows PowerShell** — Use your account's application data directory. Save as UTF-8 in Notepad and check that the file is named `config.json` without a trailing `.txt`.
+
+```powershell
+$dir = Join-Path $env:APPDATA 'sift-cli'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$file = Join-Path $dir 'config.json'
+if (-not (Test-Path $file)) { New-Item -ItemType File -Path $file | Out-Null }
+notepad.exe $file
+```
+
+**Headless Linux** — On the server itself, supply `SIFT_WEB_TOKEN` through a secure environment and run `./start.sh -http 127.0.0.1:8787`. Use the same port and token in the CLI file, following `{"port":8787,"token":"replace-locally"}`. The CLI connects only to loopback, rejects redirects and bypasses environment proxies. Use `SIFT_CONFIG` for a custom file path. `SIFT_PORT` and `SIFT_TOKEN` override file values. Never pass `--token`.
+
+<a id="agent"></a>
+## Set up with an AI agent
+
+Paste this prompt into an agent with local file and terminal access. Omit the second paragraph for CLI-only use. When prompted, paste the configuration into your local editor yourself, save it and reply “Saved. Please continue verification.”
+
+```text
+Set up Sift on this computer. Check the OS, architecture, PATH and existing sift-cli.
+If missing, download the matching archive from https://github.com/kaii9/sift-cli/releases/latest,
+verify it against SHA256SUMS.txt and install it on my user PATH. Preserve existing files and settings.
+
+Download and verify the package from https://github.com/kaii9/sift-skill/releases/latest.
+Install skills/sift in this client's skills directory. Ask me if the client is unclear.
+Verify the destination contains sift/SKILL.md directly and explain how to reload it.
+
+Run sift-cli doctor --json. If authentication is missing, guide me through enabling
+Localhost Only in Sift and clicking Copy CLI Config. Create a private config directory
+and an empty file if missing, set file mode 600 on macOS/Linux and open a local editor
+so I can paste and save the JSON. Do not read the clipboard, print the file, ask for or rotate tokens.
+After I save, rerun doctor. Once authenticated, use only inspect --probe --json on the video below.
+Report versions, connection and authentication status, title and quality options.
+Do not download media or upload files.
+https://www.youtube.com/watch?v=jNQXAC9IVRw
+```
+
+<a id="verify"></a>
+## Verification and troubleshooting
+
+```bash
+sift-cli doctor --json
+sift-cli inspect --probe --json -- 'https://www.bilibili.com/video/BV1vs411M7aT/'
+sift-cli inspect --probe --json -- 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+```
+
+Expect `schemaVersion: 1` and all three fields `ok`, `data.connected` and `data.authenticated` set to `true`. Plain `inspect` classifies the link. Adding `--probe` fetches the page and reports `data.probe.title` and `options`. Neither command queues a download.
+
+| Symptom | Action |
+| --- | --- |
+| Command missing | Check PATH and reopen both the terminal and the agent client. |
+| `TOKEN_MISSING` / `INVALID_CONFIG` | Check the path, extension, JSON and any custom `SIFT_CONFIG`. |
+| `INSECURE_CONFIG` | Run `chmod 600` on the actual config file. |
+| `AUTH_FAILED` | Check for stale environment overrides and copy the current CLI config again. |
+| `ENGINE_UNREACHABLE` | Check that Sift is running with access enabled on the same port. |
+| Probe fails after authentication | Check site connectivity, login status and `data.capabilities.readOnlyParse`. |
+
+<a id="install-skill"></a>
+## Install the skill
+
+After CLI verification, extract a [Skill release](https://github.com/kaii9/sift-skill/releases/latest) and copy its `skills/sift` folder to one destination below, or use one of the Git examples. On Windows, use your user profile directory for `~`. If the destination exists, back it up before replacing it. Open a new agent session and try “Use Sift to check the available resolutions for https://youtu.be/jNQXAC9IVRw without downloading.” Confirm the client loaded the skill and returned actual options.
 
 ### Codex
 
 ```bash
 git clone https://github.com/kaii9/sift-skill.git
 mkdir -p ~/.codex/skills
-cp -R sift-skill/skills/sift ~/.codex/skills/sift
+test ! -e ~/.codex/skills/sift && cp -R sift-skill/skills/sift ~/.codex/skills/sift
 ```
 
 ### Claude Code
@@ -45,14 +126,14 @@ cp -R sift-skill/skills/sift ~/.codex/skills/sift
 ```bash
 git clone https://github.com/kaii9/sift-skill.git
 mkdir -p ~/.claude/skills
-cp -R sift-skill/skills/sift ~/.claude/skills/sift
+test ! -e ~/.claude/skills/sift && cp -R sift-skill/skills/sift ~/.claude/skills/sift
 ```
 
 ### Project Workspace (Antigravity / Generic Agent Skills)
 
 ```bash
 mkdir -p .agents/skills
-cp -R /path/to/sift-skill/skills/sift .agents/skills/sift
+test ! -e .agents/skills/sift && cp -R /path/to/sift-skill/skills/sift .agents/skills/sift
 ```
 
 ## Example Prompts

@@ -1,6 +1,8 @@
 # Sift Agent Skill (`sift`)
 
-**中文** · [English](./README.en.md) · 技能入口 [skills/sift/SKILL.md](./skills/sift/SKILL.md) · 验收记录 [RELEASE.md](./RELEASE.md)
+**v0.3.1** · [手动配置](#manual) · [AI 配置提示词](#agent) · [验证与排错](#verify) · [安装技能](#install-skill)
+
+**中文** · [English](./README.en.md) · 技能入口 [skills/sift/SKILL.md](./skills/sift/SKILL.md) · 验收记录 [RELEASE.md](https://github.com/kaii9/sift-skill/blob/main/RELEASE.md)
 
 `sift-skill` 是符合 **Agent Skills** 规范的独立技能仓库，让 **Codex**、**Claude Code**、**Antigravity** 及其他支持 Agent Skills 的 AI 助手通过本机 [`sift-cli`](https://github.com/kaii9/sift-cli) 驱动 [Sift（析流）](https://github.com/kaii9/sift-download-every-link) 完成视频链接识别、单视频/纯音频/精确片段下载、字幕时间轴对齐、任务等待、全量字幕台词检索与多目标云端归档。
 
@@ -26,18 +28,95 @@ Sift Engine (kaii9/sift-download-every-link >= 2.7.0)
 | `sift-engine` | `>= 2.7.0`（推荐 **[Sift 最新版](https://github.com/kaii9/sift-download-every-link/releases/latest)** / `v2.8.1+` & `v2.8.2`） | 需先开启 Sift 桌面端「偏好设置 → 网络与手机访问」（含 Tailscale 模式自动 `127.0.0.1` 回环监听）或运行无头引擎 |
 | 支持的 AI 客户端 | Codex、Claude Code、Antigravity 及兼容 `skills/<name>/SKILL.md` 的 Agent 客户端 | 附带 Codex 展示元数据 `skills/sift/agents/openai.yaml` |
 
-## 安装
+<a id="manual"></a>
+## 手动配置
 
-先按照 [`kaii9/sift-cli`](https://github.com/kaii9/sift-cli) 的说明安装并配置好 `sift-cli`，确认 `sift-cli doctor --json` 返回 `"ok": true`。
+1. 在同一台电脑上启动 [Sift 桌面端](https://github.com/kaii9/sift-download-every-link/releases/latest)。在 **偏好设置 → 网络与手机访问** 开启访问。首次仅在本机使用时选 **仅本机（127.0.0.1）**。已有可用的访问模式可以保留。保持 Sift 运行。
+2. 从 [CLI Releases](https://github.com/kaii9/sift-cli/releases/latest) 下载匹配系统和处理器的包。macOS 选 darwin，Apple 芯片选 arm64，Intel 或 AMD 64 位选 amd64。用 macOS 的 `shasum -a 256 文件名`、Linux 的 `sha256sum 文件名` 或 PowerShell 的 `Get-FileHash 文件名` 与同版 `SHA256SUMS.txt` 对照。解压后将可执行文件放入用户 PATH，重开终端，执行 `sift-cli version --json`。
+3. 运行 `sift-cli doctor --json`。若已连接并认证，直接跳到[验证](#verify)。首次配置时，在 Sift 点击 **复制 CLI 配置**，将完整 JSON 粘贴到下面的本地编辑器。保留实际端口（默认 8787）和令牌。请勿粘贴到聊天、终端命令行或代码仓库，保存后清空剪贴板。
 
-可直接从 [GitHub Releases](https://github.com/kaii9/sift-skill/releases/latest) 下载压缩包解压，或按下方命令克隆仓库后复制 `skills/sift` 目录到对应客户端。
+| OS | config.json |
+| --- | --- |
+| macOS | `~/Library/Application Support/sift-cli/config.json` |
+| Linux | `~/.config/sift-cli/config.json` |
+| Windows | `%APPDATA%\sift-cli\config.json` |
+
+**macOS / Linux** 在终端运行下列命令。已有文件时先核对路径，避免覆盖。nano 中按 Ctrl+O、回车保存，再按 Ctrl+X 退出。
+
+```bash
+dir="$HOME/.config/sift-cli"
+if [ "$(uname -s)" = Darwin ]; then
+  dir="$HOME/Library/Application Support/sift-cli"
+fi
+mkdir -p "$dir" && (umask 077 && touch "$dir/config.json") &&
+  chmod 600 "$dir/config.json" && nano "$dir/config.json"
+```
+
+**Windows PowerShell** 使用当前用户的应用数据目录。记事本中保存为 UTF-8 的 `config.json`，避免附加 `.txt`。
+
+```powershell
+$dir = Join-Path $env:APPDATA 'sift-cli'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$file = Join-Path $dir 'config.json'
+if (-not (Test-Path $file)) { New-Item -ItemType File -Path $file | Out-Null }
+notepad.exe $file
+```
+
+**无头模式** 在 Linux 服务端本机通过安全的环境变量注入 `SIFT_WEB_TOKEN`，运行 `./start.sh -http 127.0.0.1:8787`。CLI 配置文件使用相同的端口和令牌，格式为 `{"port":8787,"token":"替换为本机令牌"}`。CLI 仅连接回环地址，拒绝重定向并绕过环境代理。可用 `SIFT_CONFIG` 指定配置路径，`SIFT_PORT` 和 `SIFT_TOKEN` 可覆盖文件值。不要传 `--token`。
+
+<a id="agent"></a>
+## 让 AI Agent 配置
+
+将下面整段发给能操作本机文件和终端的 Agent。需要安装技能时保留第二段，只用 CLI 时删掉第二段。遇到凭据步骤时，自己在本地编辑器中粘贴并保存，然后回复「已保存，请继续验证」。
+
+```text
+请在这台电脑上配置 Sift。先检查系统、架构、PATH 和已有的 sift-cli。
+缺少 CLI 时，从 https://github.com/kaii9/sift-cli/releases/latest 下载匹配的包，
+对照 SHA256SUMS.txt 校验后安装到用户 PATH。保留现有可用配置，不覆盖文件。
+
+请从 https://github.com/kaii9/sift-skill/releases/latest 下载并校验技能包，
+把 skills/sift 安装到当前客户端的技能目录。若无法确定客户端，请先问我。
+检查目标下直接存在 sift/SKILL.md，告诉我如何重新加载。
+
+运行 sift-cli doctor --json。若未认证，指导我在 Sift 开启仅本机访问并复制 CLI 配置。
+请创建当前用户专用的配置目录和缺失的空文件，macOS/Linux 文件权限设为 600，
+打开本地编辑器让我自行粘贴并保存。不要读取剪贴板、输出配置内容、索要令牌或更换令牌。
+保存后重新运行 doctor。认证成功后仅用 inspect --probe --json 测试下方视频，
+报告版本、连接和认证状态、视频标题和可用画质。不要下载媒体或上传文件。
+https://www.youtube.com/watch?v=jNQXAC9IVRw
+```
+
+<a id="verify"></a>
+## 验证与排错
+
+```bash
+sift-cli doctor --json
+sift-cli inspect --probe --json -- 'https://www.bilibili.com/video/BV1vs411M7aT/'
+sift-cli inspect --probe --json -- 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+```
+
+`doctor` 应返回 `schemaVersion: 1`，且 `ok`、`data.connected`、`data.authenticated` 均为 `true`。普通 `inspect` 只分类，`--probe` 会访问视频页并返回 `data.probe.title` 和 `options`。两者都不会创建下载任务。
+
+| 现象 | 处理方法 |
+| --- | --- |
+| 找不到命令 | 检查 PATH，重开终端和 Agent 客户端。 |
+| `TOKEN_MISSING` / `INVALID_CONFIG` | 核对路径、文件扩展名及 JSON，检查是否设置了其他 `SIFT_CONFIG`。 |
+| `INSECURE_CONFIG` | 对实际配置文件执行 `chmod 600`。 |
+| `AUTH_FAILED` | 检查是否有旧的环境变量覆盖配置，重新复制当前 CLI 配置。 |
+| `ENGINE_UNREACHABLE` | 确认 Sift 正在运行、访问已开启且端口一致。 |
+| 认证通过但探测失败 | 检查站点网络、登录状态和 `data.capabilities.readOnlyParse`。 |
+
+<a id="install-skill"></a>
+## 安装技能
+
+CLI 验证通过后，解压 [Skill 发布包](https://github.com/kaii9/sift-skill/releases/latest)，将其中的 `skills/sift` 文件夹复制到下方一个目标位置，或任选一组 Git 命令安装。Windows 上的 `~` 表示用户主目录。若目标已存在，请先备份再替换。新建 Agent 会话，输入「用 Sift 查看 https://youtu.be/jNQXAC9IVRw 有哪些清晰度，只查看，不下载」，确认客户端加载了技能并返回实际画质选项。
 
 ### 安装到 Codex
 
 ```bash
 git clone https://github.com/kaii9/sift-skill.git
 mkdir -p ~/.codex/skills
-cp -R sift-skill/skills/sift ~/.codex/skills/sift
+test ! -e ~/.codex/skills/sift && cp -R sift-skill/skills/sift ~/.codex/skills/sift
 ```
 
 ### 安装到 Claude Code
@@ -45,14 +124,14 @@ cp -R sift-skill/skills/sift ~/.codex/skills/sift
 ```bash
 git clone https://github.com/kaii9/sift-skill.git
 mkdir -p ~/.claude/skills
-cp -R sift-skill/skills/sift ~/.claude/skills/sift
+test ! -e ~/.claude/skills/sift && cp -R sift-skill/skills/sift ~/.claude/skills/sift
 ```
 
 ### 安装到项目工作区（Antigravity / 通用 Agent Skills）
 
 ```bash
 mkdir -p .agents/skills
-cp -R /path/to/sift-skill/skills/sift .agents/skills/sift
+test ! -e .agents/skills/sift && cp -R /path/to/sift-skill/skills/sift .agents/skills/sift
 ```
 
 ## 使用示例
